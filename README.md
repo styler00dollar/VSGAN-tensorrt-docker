@@ -52,7 +52,7 @@ Quickstart:
 # if you have Windows, install Docker Desktop https://www.docker.com/products/docker-desktop/
 
 # if you have Arch, install the following dependencies
-yay -S docker nvidia-docker nvidia-container-toolkit docker-compose docker-buildx
+sudo pacman -S docker nvidia-container-toolkit docker-compose docker-buildx
 
 # run the docker with docker-compose
 # you need to be inside the vsgan folder with cli before running the following step, git clone repo and cd into it
