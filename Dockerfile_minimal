@@ -1,7 +1,7 @@
 ############################
 # FFMPEG
 ############################
-FROM nvidia/cuda:13.4.3-cudnn-devel-ubuntu26.04 AS ffmpeg
+FROM nvidia/cuda:13.5.0-cudnn-devel-ubuntu26.04 AS ffmpeg
 ARG DEBIAN_FRONTEND=noninteractive
 WORKDIR /workspace
 
@@ -60,7 +60,7 @@ RUN git clone https://code.videolan.org/videolan/dav1d/ && \
   cd dav1d && meson build --buildtype release -Ddefault_library=static && ninja -C build install
 
 RUN git clone https://github.com/nekotrix/SVT-AV1-Essential && \
-  cd SVT-AV1-Essential && git switch Essential-v4.3.0 && \
+  cd SVT-AV1-Essential && git switch Essential-v4.3.1 && \
   cd Build/linux && \
   ./build.sh --native --static --release --enable-lto --enable-pgo --install
 
@@ -123,22 +123,22 @@ RUN cd FFmpeg && ./configure \
 # trtexec
 ############################
 
-FROM nvidia/cuda:13.4.3-cudnn-devel-ubuntu26.04 AS trtexec
+FROM nvidia/cuda:13.5.0-cudnn-devel-ubuntu26.04 AS trtexec
 ARG DEBIAN_FRONTEND=noninteractive
 WORKDIR /workspace
 
 RUN apt update -y && apt install wget zstd -y
-RUN wget https://developer.nvidia.com/downloads/compute/machine-learning/tensorrt/11.4.0/tars/TensorRT-Enterprise-11.4.0.106-Linux-x86_64-cuda-13.4-Release-external.tar.zst
-RUN mkdir TensorRT && tar --use-compress-program=unzstd -xvf TensorRT-Enterprise-11.4.0.106-Linux-x86_64-cuda-13.4-Release-external.tar.zst -C TensorRT
+RUN wget https://developer.nvidia.com/downloads/compute/machine-learning/tensorrt/11.5.0/tars/TensorRT-Enterprise-11.5.0.63-Linux-x86_64-cuda-13.5-Release-external.tar.zst
+RUN mkdir TensorRT && tar --use-compress-program=unzstd -xvf TensorRT-Enterprise-11.5.0.63-Linux-x86_64-cuda-13.5-Release-external.tar.zst -C TensorRT
 
 ############################
 
-FROM nvidia/cuda:13.4.3-runtime-ubuntu26.04
+FROM nvidia/cuda:13.5.0-runtime-ubuntu26.04
 
 ARG DEBIAN_FRONTEND=noninteractive
 
 RUN apt update -y && apt install python3.14 python3.14-dev python3-pip python-is-python3 git clang -y
-RUN pip install git+https://github.com/vapoursynth/vapoursynth.git vapoursynth-mlrt-trt vapoursynth-bestsource vapoursynth-ffms2 --break-system-packages
+RUN pip install tensorrt==11.5.0.63 git+https://github.com/vapoursynth/vapoursynth.git vapoursynth-mlrt-trt vapoursynth-bestsource vapoursynth-ffms2 --break-system-packages
 
 RUN apt update -y && apt install fontconfig libharfbuzz0b libfribidi0 -y
 
@@ -146,18 +146,18 @@ RUN apt update -y && apt install fontconfig libharfbuzz0b libfribidi0 -y
 COPY --from=ffmpeg /workspace/FFmpeg/ffmpeg /usr/local/bin/ffmpeg
 
 # trtexec
-COPY --from=trtexec /workspace/TensorRT/TensorRT-11.4.0.106/bin/trtexec /usr/local/bin/trtexec
+COPY --from=trtexec /workspace/TensorRT/TensorRT-11.5.0.63/bin/trtexec /usr/local/bin/trtexec
 RUN ln -s /usr/local/lib/python3.14/dist-packages/tensorrt_libs/libnvinfer.so.11 \
   /usr/local/lib/python3.14/dist-packages/tensorrt_libs/libnvinfer_plugin.so.11 \
   /usr/local/lib/python3.14/dist-packages/tensorrt_libs/libnvonnxparser.so.11 \
-  /usr/local/lib/python3.14/dist-packages/tensorrt_libs/libnvinfer_builder_resource_ptx.so.11.4.0 \
-  /usr/local/lib/python3.14/dist-packages/tensorrt_libs/libnvinfer_builder_resource_sm75.so.11.4.0 \
-  /usr/local/lib/python3.14/dist-packages/tensorrt_libs/libnvinfer_builder_resource_sm80.so.11.4.0 \
-  /usr/local/lib/python3.14/dist-packages/tensorrt_libs/libnvinfer_builder_resource_sm86.so.11.4.0 \
-  /usr/local/lib/python3.14/dist-packages/tensorrt_libs/libnvinfer_builder_resource_sm89.so.11.4.0 \
-  /usr/local/lib/python3.14/dist-packages/tensorrt_libs/libnvinfer_builder_resource_sm90.so.11.4.0 \
-  /usr/local/lib/python3.14/dist-packages/tensorrt_libs/libnvinfer_builder_resource_sm100.so.11.4.0 \
-  /usr/local/lib/python3.14/dist-packages/tensorrt_libs/libnvinfer_builder_resource_sm120.so.11.4.0 \
+  /usr/local/lib/python3.14/dist-packages/tensorrt_libs/libnvinfer_builder_resource_ptx.so.11.5.0 \
+  /usr/local/lib/python3.14/dist-packages/tensorrt_libs/libnvinfer_builder_resource_sm75.so.11.5.0 \
+  /usr/local/lib/python3.14/dist-packages/tensorrt_libs/libnvinfer_builder_resource_sm80.so.11.5.0 \
+  /usr/local/lib/python3.14/dist-packages/tensorrt_libs/libnvinfer_builder_resource_sm86.so.11.5.0 \
+  /usr/local/lib/python3.14/dist-packages/tensorrt_libs/libnvinfer_builder_resource_sm89.so.11.5.0 \
+  /usr/local/lib/python3.14/dist-packages/tensorrt_libs/libnvinfer_builder_resource_sm90.so.11.5.0 \
+  /usr/local/lib/python3.14/dist-packages/tensorrt_libs/libnvinfer_builder_resource_sm100.so.11.5.0 \
+  /usr/local/lib/python3.14/dist-packages/tensorrt_libs/libnvinfer_builder_resource_sm120.so.11.5.0 \
   /usr/local/lib
 
 ENV CUDA_MODULE_LOADING=LAZY
