@@ -1,7 +1,7 @@
 ############################
 # FFMPEG
 ############################
-FROM nvidia/cuda:13.4.3-cudnn-devel-ubuntu26.04 AS ffmpeg
+FROM nvidia/cuda:13.5.0-cudnn-devel-ubuntu26.04 AS ffmpeg
 ARG DEBIAN_FRONTEND=noninteractive
 WORKDIR /workspace
 
@@ -60,7 +60,7 @@ RUN git clone https://code.videolan.org/videolan/dav1d/ && \
   cd dav1d && meson build --buildtype release -Ddefault_library=static && ninja -C build install
 
 RUN git clone https://github.com/nekotrix/SVT-AV1-Essential && \
-  cd SVT-AV1-Essential && git switch Essential-v4.3.0 && \
+  cd SVT-AV1-Essential && git switch Essential-v4.3.1 && \
   cd Build/linux && \
   ./build.sh --native --static --release --enable-lto --enable-pgo --install
 
@@ -133,15 +133,17 @@ RUN mkdir TensorRT && tar --use-compress-program=unzstd -xvf TensorRT-Enterprise
 
 ############################
 
-FROM nvidia/cuda:13.4.3-runtime-ubuntu26.04
+FROM nvidia/cuda:13.5.0-runtime-ubuntu26.04
 
 ARG DEBIAN_FRONTEND=noninteractive
 
 RUN apt update -y && apt install python3.14 python3.14-dev python3-pip python-is-python3 git clang -y
-RUN pip install -U torch torchvision torch-tensorrt --extra-index-url https://download.pytorch.org/whl/cu134 --extra-index-url https://pypi.nvidia.com --break-system-packages
-RUN pip install git+https://github.com/vapoursynth/vapoursynth.git vapoursynth-mlrt-trt vapoursynth-bestsource vapoursynth-ffms2 \
+# Torch-TensorRT v2.15.0 uses TensorRT 11.4.0.106
+RUN pip install torch-tensorrt==2.15.0 -f https://github.com/NVIDIA/Torch-TensorRT/releases --break-system-packages
+RUN pip install torch torchvision --extra-index-url https://download.pytorch.org/whl/cu134 --break-system-packages
+RUN pip install tensorrt==11.4.0.106 git+https://github.com/vapoursynth/vapoursynth.git vapoursynth-mlrt-trt vapoursynth-bestsource vapoursynth-ffms2 \
   onnxruntime-gpu vapoursynth-akarin vapoursynth-awarp vapoursynth-cas git+https://github.com/HolyWu/vs-rife vsrealesrgan vs-colorfix vs-temporalfix vapoursynth-descale \
-  vapoursynth-edgemasks vapoursynth-autocrop cuda-python tensorrt --break-system-packages
+  vapoursynth-edgemasks vapoursynth-autocrop cuda-python --break-system-packages
 RUN python -m vsrife && python -m vsrealesrgan
 
 RUN apt update -y && apt install fontconfig libharfbuzz0b libfribidi0 -y
