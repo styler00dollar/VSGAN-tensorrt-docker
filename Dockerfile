@@ -123,7 +123,7 @@ RUN cd FFmpeg && ./configure \
 # trtexec
 ############################
 
-FROM nvidia/cuda:13.4.3-cudnn-devel-ubuntu26.04 AS trtexec
+FROM nvidia/cuda:13.5.0-cudnn-devel-ubuntu26.04 AS trtexec
 ARG DEBIAN_FRONTEND=noninteractive
 WORKDIR /workspace
 
