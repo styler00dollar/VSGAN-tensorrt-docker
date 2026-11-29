@@ -65,8 +65,8 @@ and set a different tag `image: styler00dollar/vsgan_tensorrt:x` prior to runnin
 | ----------------------------------------------------- | --------- | ----------------- |
 | styler00dollar/vsgan_tensorrt:latest                  | 17.0gb    | trt 11.14
 | styler00dollar/vsgan_tensorrt:latest_no_avx512        | 17.0gb    | trt 11.14 without avx512
-| styler00dollar/vsgan_tensorrt:minimal                 | 9.5gb     | trt 11.14 + ffmpeg + mlrt + ffms2 + bestsource
-| styler00dollar/vsgan_tensorrt:minimal_no_avx512       | 9.5gb     | trt 11.14 without avx512 + ffmpeg + mlrt + ffms2 + bestsource
+| styler00dollar/vsgan_tensorrt:minimal                 | 9.5gb     | trt 11.15 + ffmpeg + mlrt + ffms2 + bestsource
+| styler00dollar/vsgan_tensorrt:minimal_no_avx512       | 9.5gb     | trt 11.15 without avx512 + ffmpeg + mlrt + ffms2 + bestsource
 
 Piping usage:
 ```
